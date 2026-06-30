@@ -1,0 +1,7 @@
+# Binaries
+elemental-assets
+*.exe
+*.out
+
+# Go
+vendor/
