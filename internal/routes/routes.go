@@ -25,6 +25,8 @@ func Setup(db *gorm.DB) *gin.Engine {
 	reservations := &handlers.ReservationHandler{DB: db}
 	maintenance := &handlers.MaintenanceHandler{DB: db}
 	dashboard := &handlers.DashboardHandler{DB: db}
+	pilots := &handlers.PilotHandler{DB: db}
+	flightLogs := &handlers.FlightLogHandler{DB: db}
 
 	api := r.Group("/api")
 
@@ -71,6 +73,21 @@ func Setup(db *gorm.DB) *gin.Engine {
 		protected.PUT("/maintenance/:id", middleware.RequireRole("admin"), maintenance.Update)
 		protected.DELETE("/maintenance/:id", middleware.RequireRole("admin"), maintenance.Delete)
 		protected.GET("/maintenance/alerts", maintenance.Alerts)
+
+		// Pilots
+		protected.GET("/pilots", pilots.List)
+		protected.GET("/pilots/:id", pilots.Get)
+		protected.POST("/pilots", middleware.RequireRole("admin", "responsible"), pilots.Create)
+		protected.PUT("/pilots/:id", middleware.RequireRole("admin", "responsible"), pilots.Update)
+		protected.DELETE("/pilots/:id", middleware.RequireRole("admin"), pilots.Delete)
+
+		// Flight Logs
+		protected.GET("/flight-logs", flightLogs.List)
+		protected.GET("/flight-logs/:id", flightLogs.Get)
+		protected.POST("/flight-logs", flightLogs.Create)
+		protected.PUT("/flight-logs/:id", flightLogs.Update)
+		protected.POST("/flight-logs/:id/submit", flightLogs.Submit)
+		protected.DELETE("/flight-logs/:id", flightLogs.Delete)
 	}
 
 	return r

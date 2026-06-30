@@ -102,6 +102,6 @@ func (h *UserHandler) Delete(c *gin.Context) {
 func (h *UserHandler) GetResponsibles(c *gin.Context) {
 	companyID := c.GetUint("company_id")
 	var users []models.User
-	h.DB.Where("company_id = ? AND role = ?", companyID, "responsible").Preload("Members").Find(&users)
+	h.DB.Where("company_id = ? AND role IN ?", companyID, []string{"responsible", "admin"}).Preload("Members").Find(&users)
 	c.JSON(http.StatusOK, users)
 }

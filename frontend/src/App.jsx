@@ -10,6 +10,8 @@ import Reservations from './pages/Reservations'
 import Calendar from './pages/Calendar'
 import Users from './pages/Users'
 import Maintenance from './pages/Maintenance'
+import Pilots from './pages/Pilots'
+import FlightLogs from './pages/FlightLogs'
 
 function PrivateRoute({ children }) {
   const { user } = useAuth()
@@ -32,6 +34,8 @@ function AppRoutes() {
       <Route path="/calendar" element={<PrivateRoute><Calendar /></PrivateRoute>} />
       <Route path="/users" element={<PrivateRoute><Users /></PrivateRoute>} />
       <Route path="/maintenance" element={<PrivateRoute><Maintenance /></PrivateRoute>} />
+      <Route path="/pilots" element={<PrivateRoute><Pilots /></PrivateRoute>} />
+      <Route path="/flight-logs" element={<PrivateRoute><FlightLogs /></PrivateRoute>} />
     </Routes>
   )
 }

@@ -15,7 +15,7 @@ const STATUS_OPTIONS = [
 const typeIcon = { helicopter: '🚁', plane: '✈️', boat: '⛵' }
 
 const emptyForm = {
-  asset_id: '', responsible_id: '', user_id: '',
+  asset_id: '', responsible_id: '', user_id: '', pilot_id: '',
   start_datetime: '', end_datetime: '',
   departure_location: '', destination: '',
   status: 'pending', notes: ''
@@ -27,6 +27,7 @@ export default function Reservations() {
   const [assets, setAssets] = useState([])
   const [responsibles, setResponsibles] = useState([])
   const [users, setUsers] = useState([])
+  const [pilots, setPilots] = useState([])
   const [modal, setModal] = useState(null)
   const [form, setForm] = useState(emptyForm)
   const [items, setItems] = useState([])
@@ -35,14 +36,16 @@ export default function Reservations() {
   const [filterStatus, setFilterStatus] = useState('')
 
   const load = async () => {
-    const [r, a, resp] = await Promise.all([
+    const [r, a, resp, p] = await Promise.all([
       api.get('/reservations'),
       api.get('/assets'),
       api.get('/responsibles'),
+      api.get('/pilots?active=true'),
     ])
     setReservations(r.data || [])
     setAssets(a.data || [])
     setResponsibles(resp.data || [])
+    setPilots(p.data || [])
   }
 
   const loadUsers = async (respId) => {
@@ -74,7 +77,8 @@ export default function Reservations() {
         ...form,
         asset_id: Number(form.asset_id),
         responsible_id: Number(form.responsible_id),
-        user_id: Number(form.user_id),
+        user_id: form.user_id ? Number(form.user_id) : 0,
+        pilot_id: form.pilot_id ? Number(form.pilot_id) : null,
         start_datetime: new Date(form.start_datetime).toISOString(),
         end_datetime: new Date(form.end_datetime).toISOString(),
       }
@@ -165,6 +169,7 @@ export default function Reservations() {
                   </div>
                   <div className="mt-1 text-xs text-gray-400">
                     Responsável: {r.responsible?.name} • Usuário: {r.user?.name}
+                    {r.pilot && <> • 👨‍✈️ Piloto: {r.pilot?.name}</>}
                   </div>
                 </div>
                 <div className="flex gap-2 items-center">
@@ -235,12 +240,21 @@ export default function Reservations() {
                     </select>
                   </div>
                   <div>
-                    <label className="label">Usuário *</label>
-                    <select className="input" value={form.user_id} onChange={set('user_id')} required>
-                      <option value="">Selecione</option>
+                    <label className="label">Usuário</label>
+                    <select className="input" value={form.user_id} onChange={set('user_id')}>
+                      <option value="">Próprio responsável</option>
                       {users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
                     </select>
                   </div>
+                </div>
+
+                {/* Pilot */}
+                <div>
+                  <label className="label">Piloto / Comandante</label>
+                  <select className="input" value={form.pilot_id} onChange={set('pilot_id')}>
+                    <option value="">Sem piloto definido</option>
+                    {pilots.map(p => <option key={p.id} value={p.id}>👨‍✈️ {p.name} ({p.license_type})</option>)}
+                  </select>
                 </div>
 
                 {/* Dates */}

@@ -18,10 +18,12 @@ func main() {
 	if err := db.AutoMigrate(
 		&models.Company{},
 		&models.User{},
+		&models.Pilot{},
 		&models.Asset{},
 		&models.Reservation{},
 		&models.ReservationItem{},
 		&models.Maintenance{},
+		&models.FlightLog{},
 	); err != nil {
 		log.Fatal("failed to migrate:", err)
 	}

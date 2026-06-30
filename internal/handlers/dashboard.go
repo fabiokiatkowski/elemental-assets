@@ -36,8 +36,9 @@ func (h *DashboardHandler) Stats(c *gin.Context) {
 
 	var nextReservations []models.Reservation
 	h.DB.Where("company_id = ? AND start_datetime > ? AND status NOT IN ('cancelled')", companyID, now).
-		Preload("Asset").Preload("User").Preload("Responsible").
+		Preload("Asset").Preload("User").Preload("Items").
 		Order("start_datetime asc").Limit(5).Find(&nextReservations)
+	loadResponsibles(h.DB, nextReservations)
 
 	c.JSON(http.StatusOK, gin.H{
 		"assets": gin.H{

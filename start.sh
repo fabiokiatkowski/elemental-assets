@@ -4,6 +4,11 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 
 echo "🚀 Iniciando Elemental Assets..."
 
+# Libera portas se já estiverem em uso
+lsof -ti:8080 | xargs kill -9 2>/dev/null || true
+lsof -ti:5173 | xargs kill -9 2>/dev/null || true
+sleep 1
+
 # Backend
 cd "$ROOT"
 go run ./cmd/server/main.go &

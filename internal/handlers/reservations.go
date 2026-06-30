@@ -15,7 +15,7 @@ func (h *ReservationHandler) List(c *gin.Context) {
 	companyID := c.GetUint("company_id")
 	var reservations []models.Reservation
 	q := h.DB.Where("reservations.company_id = ?", companyID).
-		Preload("Asset").Preload("Responsible").Preload("User").Preload("Items")
+		Preload("Asset").Preload("User").Preload("Pilot").Preload("Items")
 
 	if from := c.Query("from"); from != "" {
 		t, _ := time.Parse(time.RFC3339, from)
@@ -33,6 +33,7 @@ func (h *ReservationHandler) List(c *gin.Context) {
 	}
 
 	q.Order("start_datetime asc").Find(&reservations)
+	loadResponsibles(h.DB, reservations)
 	c.JSON(http.StatusOK, reservations)
 }
 
@@ -40,12 +41,13 @@ func (h *ReservationHandler) Get(c *gin.Context) {
 	companyID := c.GetUint("company_id")
 	var r models.Reservation
 	err := h.DB.Where("id = ? AND company_id = ?", c.Param("id"), companyID).
-		Preload("Asset").Preload("Responsible").Preload("User").Preload("Items").
+		Preload("Asset").Preload("User").Preload("Pilot").Preload("Items").
 		First(&r).Error
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "not found"})
 		return
 	}
+	loadResponsibles(h.DB, []models.Reservation{r})
 	c.JSON(http.StatusOK, r)
 }
 
@@ -57,6 +59,11 @@ func (h *ReservationHandler) Create(c *gin.Context) {
 		return
 	}
 	r.CompanyID = companyID
+
+	// If no user specified, the responsible is the user
+	if r.UserID == 0 {
+		r.UserID = r.ResponsibleID
+	}
 
 	// Check for conflicts
 	var conflict models.Reservation
@@ -75,7 +82,8 @@ func (h *ReservationHandler) Create(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	h.DB.Preload("Asset").Preload("Responsible").Preload("User").Preload("Items").First(&r, r.ID)
+	h.DB.Preload("Asset").Preload("User").Preload("Items").First(&r, r.ID)
+	loadResponsibles(h.DB, []models.Reservation{r})
 	c.JSON(http.StatusCreated, r)
 }
 
@@ -126,7 +134,8 @@ func (h *ReservationHandler) Update(c *gin.Context) {
 	r.UsageHours = r.EndDatetime.Sub(r.StartDatetime).Hours()
 
 	h.DB.Save(&r)
-	h.DB.Preload("Asset").Preload("Responsible").Preload("User").Preload("Items").First(&r, r.ID)
+	h.DB.Preload("Asset").Preload("User").Preload("Items").First(&r, r.ID)
+	loadResponsibles(h.DB, []models.Reservation{r})
 	c.JSON(http.StatusOK, r)
 }
 

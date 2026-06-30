@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import {
   LayoutDashboard, Plane, CalendarDays, ClipboardList,
-  Users, Wrench, LogOut, Menu, X, Building2, ChevronDown
+  Users, Wrench, LogOut, Menu, X, Building2, UserCheck, BookOpen
 } from 'lucide-react'
 
 const nav = [
@@ -11,6 +11,8 @@ const nav = [
   { to: '/assets', label: 'Bens', icon: Plane },
   { to: '/calendar', label: 'Calendário', icon: CalendarDays },
   { to: '/reservations', label: 'Reservas', icon: ClipboardList },
+  { to: '/pilots', label: 'Pilotos', icon: UserCheck },
+  { to: '/flight-logs', label: 'Diário de Bordo', icon: BookOpen },
   { to: '/users', label: 'Usuários', icon: Users },
   { to: '/maintenance', label: 'Manutenção', icon: Wrench },
 ]

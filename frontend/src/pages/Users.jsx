@@ -40,7 +40,11 @@ export default function Users() {
     try {
       const payload = { ...form }
       if (!payload.password) delete payload.password
-      if (payload.responsible_id === '') payload.responsible_id = null
+      if (!payload.responsible_id || payload.responsible_id === '') {
+        payload.responsible_id = null
+      } else {
+        payload.responsible_id = Number(payload.responsible_id)
+      }
 
       if (modal === 'create') {
         await api.post('/users', payload)
